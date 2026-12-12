@@ -15,6 +15,7 @@ public class Main {
             String entrada = teclado.nextLine();
             List<Pessoa> pessoas = lerPessoas(entrada);
             List<Pessoa> mulheres = filtrarMulheres(pessoas);
+            imprimirMulheres(mulheres);
         }
     }
 
@@ -41,5 +42,14 @@ public class Main {
         return pessoas.stream()
                 .filter(pessoa -> pessoa.getSexo().equalsIgnoreCase("Feminino"))
                 .collect(Collectors.toList());
+    }
+
+    private static void imprimirMulheres(List<Pessoa> mulheres) {
+        if (mulheres.isEmpty()) {
+            System.out.println("Nenhuma mulher foi encontrada na lista.");
+        } else {
+            System.out.println("Mulheres da lista:");
+            mulheres.forEach(pessoa -> System.out.println(pessoa.getNome()));
+        }
     }
 }
