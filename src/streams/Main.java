@@ -24,12 +24,19 @@ public class Main {
         List<Pessoa> pessoas = new ArrayList<>();
 
         for (String item : entrada.split(",")) {
+            // Uma vírgula a mais gera um item em branco, que não é uma pessoa.
+            if (item.isBlank()) {
+                continue;
+            }
+
             // O último traço separa o nome do sexo. Assim, nomes com hífen, como Ana-Maria, continuam inteiros.
             int traco = item.lastIndexOf("-");
             if (traco > 0) {
                 String nome = item.substring(0, traco).trim();
                 String sexo = reconhecerSexo(item.substring(traco + 1).trim());
-                if (sexo.isEmpty()) {
+                if (nome.isEmpty()) {
+                    System.out.println("Ignorado, sem nome: " + item.trim());
+                } else if (sexo.isEmpty()) {
                     System.out.println("Ignorado, sexo não reconhecido: " + item.trim());
                 } else {
                     pessoas.add(new Pessoa(nome, sexo));
