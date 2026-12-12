@@ -1,5 +1,7 @@
 package streams;
 
+import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
@@ -11,9 +13,11 @@ public class Main {
         System.out.println("Digite as pessoas no formato Nome - Sexo, separadas por vírgula:");
         System.out.println("Exemplo: Ana - Feminino, João - Masculino");
 
-        try (Scanner teclado = new Scanner(System.in)) {
+        try (Scanner teclado = new Scanner(System.in, codificacaoDaEntrada())) {
             // Sem nenhuma linha para ler, nextLine() lançaria uma exceção.
             String entrada = teclado.hasNextLine() ? teclado.nextLine() : "";
+            // Remove o BOM que o PowerShell pode acrescentar ao início da entrada redirecionada.
+            entrada = entrada.replace("\uFEFF", "");
             if (entrada.isBlank()) {
                 System.out.println("Nenhuma pessoa foi digitada.");
                 return;
@@ -79,5 +83,17 @@ public class Main {
             System.out.println("Mulheres da lista:");
             mulheres.forEach(pessoa -> System.out.println(pessoa.getNome()));
         }
+    }
+
+    // No terminal, lê com a codificação do console (no Windows, em geral, a página de código 850).
+    // Sem isso, um nome como "Júlia" chegaria corrompido. Com a entrada redirecionada, usa UTF-8.
+    private static Charset codificacaoDaEntrada() {
+        if (System.console() == null) {
+            return StandardCharsets.UTF_8;
+        }
+
+        // O Java informa a codificação do console em stdout.encoding. Antes da versão 19, era sun.stdout.encoding.
+        String codificacao = System.getProperty("stdout.encoding", System.getProperty("sun.stdout.encoding"));
+        return codificacao != null ? Charset.forName(codificacao) : Charset.defaultCharset();
     }
 }
