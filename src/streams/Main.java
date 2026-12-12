@@ -12,7 +12,13 @@ public class Main {
         System.out.println("Exemplo: Ana - Feminino, João - Masculino");
 
         try (Scanner teclado = new Scanner(System.in)) {
-            String entrada = teclado.nextLine();
+            // Sem nenhuma linha para ler, nextLine() lançaria uma exceção.
+            String entrada = teclado.hasNextLine() ? teclado.nextLine() : "";
+            if (entrada.isBlank()) {
+                System.out.println("Nenhuma pessoa foi digitada.");
+                return;
+            }
+
             List<Pessoa> pessoas = lerPessoas(entrada);
             List<Pessoa> mulheres = filtrarMulheres(pessoas);
             imprimirMulheres(mulheres);
