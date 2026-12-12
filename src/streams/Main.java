@@ -28,13 +28,28 @@ public class Main {
             int traco = item.lastIndexOf("-");
             if (traco > 0) {
                 String nome = item.substring(0, traco).trim();
-                String sexo = item.substring(traco + 1).trim();
-                pessoas.add(new Pessoa(nome, sexo));
+                String sexo = reconhecerSexo(item.substring(traco + 1).trim());
+                if (sexo.isEmpty()) {
+                    System.out.println("Ignorado, sexo não reconhecido: " + item.trim());
+                } else {
+                    pessoas.add(new Pessoa(nome, sexo));
+                }
             } else {
                 System.out.println("Ignorado, fora do formato: " + item.trim());
             }
         }
         return pessoas;
+    }
+
+    // Aceita a palavra ou a letra, em maiúsculas ou minúsculas. Devolve um texto vazio se não reconhecer.
+    private static String reconhecerSexo(String texto) {
+        if (texto.equalsIgnoreCase("Feminino") || texto.equalsIgnoreCase("F")) {
+            return "Feminino";
+        } else if (texto.equalsIgnoreCase("Masculino") || texto.equalsIgnoreCase("M")) {
+            return "Masculino";
+        } else {
+            return "";
+        }
     }
 
     // Cria uma nova lista só com as mulheres. A lista original não é alterada.
