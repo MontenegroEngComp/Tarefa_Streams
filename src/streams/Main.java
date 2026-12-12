@@ -3,6 +3,7 @@ package streams;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
+import java.util.stream.Collectors;
 
 public class Main {
 
@@ -13,6 +14,7 @@ public class Main {
         try (Scanner teclado = new Scanner(System.in)) {
             String entrada = teclado.nextLine();
             List<Pessoa> pessoas = lerPessoas(entrada);
+            List<Pessoa> mulheres = filtrarMulheres(pessoas);
         }
     }
 
@@ -32,5 +34,12 @@ public class Main {
             }
         }
         return pessoas;
+    }
+
+    // Cria uma nova lista só com as mulheres. A lista original não é alterada.
+    private static List<Pessoa> filtrarMulheres(List<Pessoa> pessoas) {
+        return pessoas.stream()
+                .filter(pessoa -> pessoa.getSexo().equalsIgnoreCase("Feminino"))
+                .collect(Collectors.toList());
     }
 }
