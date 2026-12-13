@@ -1,5 +1,6 @@
 package streams;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.Assert;
@@ -55,5 +56,16 @@ public class FiltroPessoasTest {
 
         Assert.assertEquals(1, mulheres.size());
         Assert.assertEquals("Ana", mulheres.get(0).getNome());
+    }
+
+    @Test
+    public void naoDeveAlterarAListaOriginal() {
+        List<Pessoa> pessoas = new ArrayList<>();
+        pessoas.add(new Pessoa("Ana", "Feminino"));
+        pessoas.add(new Pessoa("João", "Masculino"));
+
+        new FiltroPessoas().filtrarMulheres(pessoas);
+
+        Assert.assertEquals(2, pessoas.size());
     }
 }
