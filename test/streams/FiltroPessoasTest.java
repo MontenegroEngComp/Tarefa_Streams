@@ -21,4 +21,29 @@ public class FiltroPessoasTest {
         Assert.assertTrue(mulheres.stream()
                 .allMatch(pessoa -> pessoa.getSexo().equalsIgnoreCase("Feminino")));
     }
+
+    @Test
+    public void deveRetornarListaVaziaQuandoNaoHaMulheres() {
+        List<Pessoa> pessoas = List.of(new Pessoa("João", "Masculino"));
+
+        List<Pessoa> mulheres = new FiltroPessoas().filtrarMulheres(pessoas);
+
+        Assert.assertTrue(mulheres.isEmpty());
+    }
+
+    @Test
+    public void deveRetornarListaVaziaQuandoAEntradaEVazia() {
+        List<Pessoa> mulheres = new FiltroPessoas().filtrarMulheres(List.of());
+
+        Assert.assertTrue(mulheres.isEmpty());
+    }
+
+    @Test
+    public void deveIgnorarMaiusculasEMinusculas() {
+        List<Pessoa> pessoas = List.of(new Pessoa("Ana", "FEMININO"));
+
+        List<Pessoa> mulheres = new FiltroPessoas().filtrarMulheres(pessoas);
+
+        Assert.assertEquals(1, mulheres.size());
+    }
 }
