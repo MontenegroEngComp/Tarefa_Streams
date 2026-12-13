@@ -1,23 +1,61 @@
-# Filtro de Mulheres com Streams
+# Testes do Filtro de Mulheres com JUnit
 
-Atividade do curso Desenvolvedor Back-End Java (EBAC), Módulo 22: um programa de terminal que lê uma lista de pessoas, com nome e sexo, e imprime só as mulheres. O filtro usa a API de Streams e uma expressão lambda.
+Atividade do curso Desenvolvedor Back-End Java (EBAC), Módulo 23, testes parte 1: testes unitários, com JUnit 4, para o filtro de mulheres criado no Módulo 22. Eles verificam se a lista filtrada tem somente mulheres.
 
 **Autora:** Clarisse Montenegro
 
+Esta branch continua o projeto da branch [main](https://github.com/MontenegroEngComp/Tarefa_Streams/tree/main), que guarda a entrega do Módulo 22:
+
+| Branch | Conteúdo |
+|---|---|
+| `main` | Módulo 22: o programa que filtra as mulheres com Streams |
+| `Tarefa_Testes_Parte1` | Módulo 23: o mesmo programa, com o filtro em uma classe própria e os testes |
+
 ## Objetivo
 
-1. Ler do console uma lista de pessoas, separadas por vírgula.
-2. Guardar todas as pessoas em memória, em uma `List<Pessoa>`.
-3. A partir dela, criar outra lista só com as mulheres, usando lambda.
-4. Imprimir essa nova lista no console.
+1. Partir do projeto que separa as mulheres com Streams.
+2. Criar um teste com JUnit para o filtro.
+3. Verificar se a lista filtrada tem somente mulheres.
+
+## O que mudou no código
+
+No Módulo 22, `filtrarMulheres` era um método privado de `Main`, e um teste não consegue chamar um método privado. Agora ele é um método público de [FiltroPessoas](src/streams/FiltroPessoas.java):
 
 ```mermaid
 flowchart LR
-    A[Texto do console] -->|separar por vírgula| B[Itens]
-    B -->|separar nome e sexo| C["List de Pessoa"]
-    C -->|stream e filter| D["List só de mulheres"]
-    D -->|forEach| E[Console]
+    Main -->|pessoas digitadas| FiltroPessoas
+    FiltroPessoasTest -->|pessoas de exemplo| FiltroPessoas
 ```
+
+Com isso, o teste verifica a regra do filtro sem digitar nada no console. Para quem usa o programa, o resultado é o mesmo de antes.
+
+## Os testes
+
+Todos estão em [FiltroPessoasTest](test/streams/FiltroPessoasTest.java):
+
+| Teste | Entrada | O que verifica |
+|---|---|---|
+| `deveRetornarSomenteMulheres` | Ana, João e Maria | A lista tem 2 pessoas, e todas são mulheres |
+| `deveRetornarListaVaziaQuandoNaoHaMulheres` | Só João | A lista fica vazia |
+| `deveRetornarListaVaziaQuandoAEntradaEVazia` | Nenhuma pessoa | A lista fica vazia, sem erro |
+| `deveIgnorarMaiusculasEMinusculas` | Ana com `FEMININO` | Ana entra na lista |
+| `deveIgnorarPessoaSemSexoInformado` | Alex com sexo `null` e Ana | Só Ana entra na lista, sem erro |
+| `naoDeveAlterarAListaOriginal` | Ana e João | A lista original continua com 2 pessoas |
+
+O teste principal faz duas verificações, e as duas são necessárias:
+
+| Verificação | O que garante |
+|---|---|
+| `assertEquals(2, mulheres.size())` | Nenhuma mulher se perdeu |
+| `assertTrue(mulheres.stream().allMatch(...))` | Nenhum homem entrou |
+
+Em uma lista vazia, `allMatch` devolve `true`. Sozinho, ele aprovaria um filtro que não devolve ninguém.
+
+### Os testes encontram erros?
+
+Para conferir, troquei `"Feminino"` por `"Masculino"` no filtro: 4 dos 6 testes falharam. Os dois que continuaram passando são os que não dependem do sexo filtrado, o da entrada vazia e o da lista original. Com a troca desfeita, os 6 passam.
+
+A cobertura de `FiltroPessoas` é de 100%. `Main` aparece sem cobertura, porque estes testes verificam só o filtro.
 
 ## Formato da entrada
 
@@ -38,11 +76,11 @@ O nome com hífen funciona porque o programa procura o **último** traço do ite
 
 ## Como o filtro funciona
 
-A parte principal está no método `filtrarMulheres`, em [Main](src/streams/Main.java):
+O método `filtrarMulheres`, em [FiltroPessoas](src/streams/FiltroPessoas.java):
 
 ```java
 return pessoas.stream()
-        .filter(pessoa -> pessoa.getSexo().equalsIgnoreCase("Feminino"))
+        .filter(pessoa -> "Feminino".equalsIgnoreCase(pessoa.getSexo()))
         .collect(Collectors.toList());
 ```
 
@@ -62,17 +100,36 @@ return pessoas.stream()
 |---|---|
 | Java (JDK) | 11 ou superior |
 | JDK usado nos testes | 21.0.13, com o código compilado também em modo de compatibilidade com o Java 11 (`--release 11`) |
+| JUnit | 4.13.2 |
+| Hamcrest Core | 1.3, exigido pelo JUnit 4 |
 
-O projeto usa só a biblioteca padrão do Java. Não há dependências para instalar.
+O programa usa só a biblioteca padrão do Java. As duas bibliotecas dos testes já estão na pasta `lib/`, então não é preciso baixar nada.
 
 ## Instalação
 
 ```powershell
-git clone https://github.com/MontenegroEngComp/Tarefa_Streams.git
+git clone -b Tarefa_Testes_Parte1 https://github.com/MontenegroEngComp/Tarefa_Streams.git
 cd Tarefa_Streams
 ```
 
-## Execução
+## Como rodar os testes
+
+**No VS Code**, com a extensão Extension Pack for Java: abra a pasta do projeto, clique na aba **Testing** (ícone de béquer) e execute `FiltroPessoasTest`. As pastas e as bibliotecas já estão configuradas em `.vscode/settings.json`.
+
+**No terminal**, na raiz do projeto:
+
+```powershell
+javac -encoding UTF-8 -cp "lib/*" -d out -sourcepath "src;test" test/streams/FiltroPessoasTest.java
+java -cp "out;lib/*" org.junit.runner.JUnitCore streams.FiltroPessoasTest
+```
+
+No Linux ou no macOS, troque `;` por `:` nos dois comandos. O resultado esperado termina com:
+
+```text
+OK (6 tests)
+```
+
+## Como executar o programa
 
 Na raiz do projeto, compile e execute:
 
@@ -112,18 +169,18 @@ Bia
 
 ## Melhorias aplicadas
 
-Além do que o enunciado pede, o projeto trata situações que a primeira versão não tratava:
+O enunciado pede um teste que verifique se a lista tem somente mulheres. Além disso, esta etapa tem:
 
 | Melhoria | Antes | Agora |
 |---|---|---|
-| Sexo abreviado | `Ana - F` ficava fora da lista, sem aviso | `F` e `M` são aceitos |
-| Sexo não reconhecido | `Bia - Feminina` ficava fora da lista, sem aviso | Mensagem que mostra o item ignorado |
-| Pessoa sem nome | Em `Bia - Feminino, - Feminino`, a segunda pessoa entrava com o nome vazio | Mensagem que mostra o item ignorado |
-| Vírgula sobrando | Gerava um aviso em branco | É desconsiderada |
-| Entrada encerrada sem texto | O programa parava com `NoSuchElementException` | `Nenhuma pessoa foi digitada.` |
-| Nomes com acento no console do Windows | A leitura usava a codificação padrão do Java, que pode ser diferente da do console | A leitura usa a codificação do próprio console |
+| Pessoa sem sexo informado (`null`) | O filtro parava com `NullPointerException` | A pessoa fica fora da lista, e um teste garante isso |
+| Lista original | Nada garantia que ela não mudasse | Um teste verifica que ela continua igual |
 
-## Cenários verificados
+O caso do `null` não acontece pelo console, porque `Main` já recusa o item sem sexo. Ele passou a importar quando o filtro virou um método público, que qualquer classe pode chamar. O teste foi escrito primeiro, falhou, e só depois o filtro foi corrigido.
+
+As melhorias do Módulo 22 estão no [README da main](https://github.com/MontenegroEngComp/Tarefa_Streams/tree/main#melhorias-aplicadas).
+
+## Cenários verificados no programa
 
 | Entrada | Resultado |
 |---|---|
@@ -143,15 +200,17 @@ Além do que o enunciado pede, o projeto trata situações que a primeira versã
 | Onde | Responsabilidade |
 |---|---|
 | [Pessoa](src/streams/Pessoa.java) | Guarda o nome e o sexo |
+| [FiltroPessoas](src/streams/FiltroPessoas.java) | Cria a nova lista com `stream`, `filter` e `collect` |
+| [FiltroPessoasTest](test/streams/FiltroPessoasTest.java) | Testa o filtro |
 | [Main](src/streams/Main.java), `main` | Lê a linha digitada e chama os outros métodos |
-| `lerPessoas` | Transforma o texto em uma `List<Pessoa>` e avisa sobre os itens ignorados |
-| `reconhecerSexo` | Aceita a palavra ou a letra |
-| `filtrarMulheres` | Cria a nova lista com `stream`, `filter` e `collect` |
-| `imprimirMulheres` | Imprime os nomes com `forEach`, ou avisa que não há mulheres |
-| `codificacaoDaEntrada` | Define a codificação usada na leitura |
+| `Main`, `lerPessoas` | Transforma o texto em uma `List<Pessoa>` e avisa sobre os itens ignorados |
+| `Main`, `reconhecerSexo` | Aceita a palavra ou a letra |
+| `Main`, `imprimirMulheres` | Imprime os nomes com `forEach`, ou avisa que não há mulheres |
+| `Main`, `codificacaoDaEntrada` | Define a codificação usada na leitura |
 
 ## Limites do projeto
 
+- Os testes cobrem só o filtro. A leitura do console foi verificada à mão, com os cenários acima.
 - A lista é digitada de uma vez, em uma única linha. Um item ignorado não é perguntado de novo.
 - A vírgula separa as pessoas, então um nome não pode conter vírgula.
 - As mulheres são impressas na ordem em que foram digitadas, sem ordenação alfabética.

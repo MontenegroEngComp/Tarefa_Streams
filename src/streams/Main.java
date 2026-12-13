@@ -5,7 +5,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
-import java.util.stream.Collectors;
 
 public class Main {
 
@@ -24,7 +23,7 @@ public class Main {
             }
 
             List<Pessoa> pessoas = lerPessoas(entrada);
-            List<Pessoa> mulheres = filtrarMulheres(pessoas);
+            List<Pessoa> mulheres = new FiltroPessoas().filtrarMulheres(pessoas);
             imprimirMulheres(mulheres);
         }
     }
@@ -67,13 +66,6 @@ public class Main {
         } else {
             return "";
         }
-    }
-
-    // Cria uma nova lista só com as mulheres. A lista original não é alterada.
-    private static List<Pessoa> filtrarMulheres(List<Pessoa> pessoas) {
-        return pessoas.stream()
-                .filter(pessoa -> pessoa.getSexo().equalsIgnoreCase("Feminino"))
-                .collect(Collectors.toList());
     }
 
     private static void imprimirMulheres(List<Pessoa> mulheres) {
