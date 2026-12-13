@@ -46,4 +46,14 @@ public class FiltroPessoasTest {
 
         Assert.assertEquals(1, mulheres.size());
     }
+
+    @Test
+    public void deveIgnorarPessoaSemSexoInformado() {
+        List<Pessoa> pessoas = List.of(new Pessoa("Alex", null), new Pessoa("Ana", "Feminino"));
+
+        List<Pessoa> mulheres = new FiltroPessoas().filtrarMulheres(pessoas);
+
+        Assert.assertEquals(1, mulheres.size());
+        Assert.assertEquals("Ana", mulheres.get(0).getNome());
+    }
 }
